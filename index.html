@@ -38,8 +38,8 @@ html,body{height:100%;margin:0;overflow:hidden;background:var(--bg);color:var(--
 <div id="bar">
   <button id="bAdd"><b>＋</b>画像</button>
   <button id="bArr"><b>▦</b>整列</button>
-  <button id="bZi"><b>＋</b>拡大</button>
-  <button id="bZo"><b>－</b>縮小</button>
+  <button id="bZi"><b>＋</b>画像大</button>
+  <button id="bZo"><b>－</b>画像小</button>
   <button id="bFit"><b>⌖</b>全体</button>
   <button id="bSwap"><b>⇄</b>切替</button>
   <button id="bGray"><b>◐</b>白黒</button>
@@ -131,8 +131,11 @@ function setGray(g){S.gray=g;world.classList.toggle('gray',g);$('bGray').classLi
 function setFlip(f){S.flip=f;flipEl.classList.toggle('f',f);$('bFlip').classList.toggle('on',f)}
 function setLock(l){S.locked=l;vp.classList.toggle('locked',l);$('bLock').classList.toggle('on',l);$('bLock').firstChild.textContent=l?'🔒':'🔓'}
 $('bAdd').onclick=()=>file.click();file.onchange=()=>{addFiles([...file.files]);file.value=''};
-function zoomBy(k){const r=vp.getBoundingClientRect(),cx=r.width/2,cy=r.height/2,wx=(cx-v.x)/v.s,wy=(cy-v.y)/v.s,s=clamp(v.s*k);v.s=s;v.x=cx-wx*s;v.y=cy-wy*s;applyView();save()}
-$('bZi').onclick=()=>zoomBy(1.4);$('bZo').onclick=()=>zoomBy(1/1.4);
+function resizeSel(k){const it=items.find(i=>i.id===sel);if(!it){toast('先に画像をタップして選んでください');return}if(S.locked){toast('固定を解除してください');return}
+  const cx=it.x+it.w/2,cy=it.y+it.h/2,w=Math.max(40,it.w*k),h=w*it.h/it.w;it.w=w;it.h=h;it.x=cx-w/2;it.y=cy-h/2;sync(it);save()}
+function hold(btn,k){let t;btn.onpointerdown=e=>{e.preventDefault();resizeSel(k);t=setTimeout(function f(){resizeSel(k);t=setTimeout(f,80)},350)};
+  ['pointerup','pointercancel','pointerleave'].forEach(ev=>btn.addEventListener(ev,()=>clearTimeout(t)))}
+hold($('bZi'),1.1);hold($('bZo'),1/1.1);
 $('bArr').onclick=arrange;$('bFit').onclick=fit;
 $('bSwap').onclick=()=>{if(S.boards.length<2)return toast('「＋」でボードを追加してください');show(prev>=0&&prev<S.boards.length?prev:(S.cur+1)%S.boards.length)};
 $('bGray').onclick=()=>{setGray(!S.gray);toast(S.gray?'白黒表示':'カラー表示');save()};
